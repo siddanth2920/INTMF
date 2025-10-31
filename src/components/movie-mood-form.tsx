@@ -52,7 +52,7 @@ const MovieMoodForm: React.FC = () => {
 
   const contentTypes: string[] = ['Movie', 'Documentary', 'Series', 'Short Film'];
   const yearOptions: string[] = ['2025', '2024', '2023', '2022', '2021', '2021-2025'];
-
+  const [recommendations, setRecommendations] = useState<string>("");
   const handleGenreChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newGenre = e.target.value;
     setFormData({
@@ -95,17 +95,32 @@ const MovieMoodForm: React.FC = () => {
       console.log('Form Payload:', payload);
       
       // TODO: Replace with Supabase integration
-      const { data, error } = await supabase
-        .from('movie_requests')
-        .insert([payload])
-        .select();
-      if (error) throw error;
-      
+      // const { data, error } = await supabase
+      //   .from('movie_requests')
+      //   .insert([payload])
+      //   .select();
+      // if (error) throw error;
+      // await fetch("https://hook.eu2.make.com/v7qt7zhh2aujfbq6qt1gl62uhkfag8y7", {
+      //   method: "POST",
+      //   headers: {
+      //     "Content-Type": "application/json"
+      //   },
+      //   body: JSON.stringify(payload)
+      // });
+    const res = await fetch("https://hook.eu2.make.com/v7qt7zhh2aujfbq6qt1gl62uhkfag8y7", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  const text = await res.text(); 
+  setRecommendations(text);
+
       await new Promise(resolve => setTimeout(resolve, 1000));
 
       setSubmitStatus({ 
         type: 'success', 
-        message: '🎬 Your movie recommendations are being prepared! Check your email soon.' 
+        message: '🎬 Your movie recommendations are being prepared!' 
       });
 
       setTimeout(() => {
@@ -129,8 +144,15 @@ const MovieMoodForm: React.FC = () => {
       setIsSubmitting(false);
     }
   };
+const recList = recommendations
+  ? recommendations.split("\n").filter(line => line.trim() !== "")
+  : [];
 
   return (
+   
+  
+
+
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 py-12 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
@@ -138,7 +160,7 @@ const MovieMoodForm: React.FC = () => {
             <Sparkles className="w-12 h-12 text-yellow-400 animate-pulse" />
           </div>
           <h1 className="text-4xl font-bold text-white mb-2">
-            What's Your Mood?
+            Movie for Your Mood!!
           </h1>
           <p className="text-purple-200">
             Tell us what you're in the mood for, and we'll find the perfect watch for you
@@ -287,7 +309,7 @@ const MovieMoodForm: React.FC = () => {
           </div>
         </div>
 
-        <div className="mt-8 bg-yellow-500/10 backdrop-blur-lg rounded-lg p-6 border border-yellow-500/30">
+        {/* <div className="mt-8 bg-yellow-500/10 backdrop-blur-lg rounded-lg p-6 border border-yellow-500/30">
           <h3 className="text-yellow-300 font-bold mb-2">🔧 Supabase Setup</h3>
           <p className="text-yellow-100 text-sm mb-2">
             <strong>Table Schema for movie_requests:</strong>
@@ -300,7 +322,23 @@ type TEXT
 ott_platforms TEXT[]
 created_at TIMESTAMPTZ DEFAULT NOW()`}
           </pre>
-        </div>
+        </div> */}
+        {recList.length > 0 && (
+  <div className="bg-white border border-gray-200 rounded-2xl p-5 mt-6 shadow-lg">
+    <h3 className="text-xl font-bold mb-4">🔥 Top Picks For You</h3>
+    <ul className="space-y-3 text-gray-800">
+      {recList.map((rec, i) => (
+        <li
+          key={i}
+          className="bg-gray-50 p-3 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition"
+        >
+          {rec}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
       </div>
     </div>
   );
