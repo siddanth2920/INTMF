@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Film, Tv, Calendar, Sparkles } from 'lucide-react';
 import { supabase } from "../lib/superBaseClient";
 
@@ -7,6 +7,7 @@ interface FormData {
   subgenre: string;
   year: string;
   type: string;
+  country: string;
   ottPlatforms: string[];
 }
 
@@ -18,16 +19,16 @@ interface SubmitStatus {
 interface GenreData {
   [key: string]: string[];
 }
-
 const MovieMoodForm: React.FC = () => {
   const [formData, setFormData] = useState<FormData>({
     genre: '',
     subgenre: '',
     year: '',
     type: '',
+    country: '',
     ottPlatforms: [] as string[]
   });
-  
+
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus | null>(null);
 
@@ -51,7 +52,7 @@ const MovieMoodForm: React.FC = () => {
   ];
 
   const contentTypes: string[] = ['Movie', 'Documentary', 'Series', 'Short Film'];
-  const yearOptions: string[] = ['2025', '2024', '2023', '2022', '2021', '2021-2025'];
+  const yearOptions: string[] = ['2025', '2024', '2023', '2022', '2021', '2020', '2010s', '2000s', '1990s', '1980s', '1970s', '1960s', '1950s'];
   const [recommendations, setRecommendations] = useState<string>("");
   const handleGenreChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newGenre = e.target.value;
@@ -70,10 +71,58 @@ const MovieMoodForm: React.FC = () => {
         : [...prev.ottPlatforms, platform]
     }));
   };
+    //   const detectLocation = async () => {
+    //   try {
+    //     const res = await fetch("https://ipapi.co/json/");
+    //     const data = await res.json();
+
+    //     setFormData(prev => ({ ...prev, country: data.country_name }));
+    //   } catch {
+    //     setFormData(prev => ({ ...prev, country: "Unknown" }));
+    //   }
+    // };
+const detectLocation = async () => {
+    try {
+      // 1) ipinfo.io (free fallback, no key needed for basic info)
+      let res = await fetch("https://ipinfo.io/json?token=8e89f2c9c2662e");
+      if (res.ok) {
+        const data = await res.json();
+        setFormData(prev => ({ ...prev, country: data.country || "" }));
+        return;
+      }
+
+      // 2) ipapi.dev (unlimited basic)
+      res = await fetch("https://api.ipapi.is/");
+      if (res.ok) {
+        const data = await res.json();
+        setFormData(prev => ({ ...prev, country: data.location?.country || "" }));
+        return;
+      }
+
+      // 3) Cloudflare (fast globally)
+      res = await fetch("https://cloudflare-ips.canmecloud.com/");
+      if (res.ok) {
+        const data = await res.json();
+        setFormData(prev => ({ ...prev, country: data.country || "" }));
+        return;
+      }
+
+      // 4) Default fallback
+      setFormData(prev => ({ ...prev, country: "Unknown" }));
+      
+    } catch {
+      setFormData(prev => ({ ...prev, country: "Unknown" }));
+    }
+  };
+
+  useEffect(() => {
+
+    detectLocation();
+  }, [formData.genre]);
 
   const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    
+
     if (!formData.genre) {
       setSubmitStatus({ type: 'error', message: 'Please select a genre!' });
       return;
@@ -89,11 +138,11 @@ const MovieMoodForm: React.FC = () => {
         year: formData.year || null,
         type: formData.type || null,
         ott_platforms: formData.ottPlatforms.length > 0 ? formData.ottPlatforms : null,
+        country: formData.country || null,
         created_at: new Date().toISOString()
       };
 
       console.log('Form Payload:', payload);
-      
       // TODO: Replace with Supabase integration
       // const { data, error } = await supabase
       //   .from('movie_requests')
@@ -107,20 +156,20 @@ const MovieMoodForm: React.FC = () => {
       //   },
       //   body: JSON.stringify(payload)
       // });
-    const res = await fetch("https://hook.eu2.make.com/v7qt7zhh2aujfbq6qt1gl62uhkfag8y7", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+      const res = await fetch("https://hook.eu2.make.com/v7qt7zhh2aujfbq6qt1gl62uhkfag8y7", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
 
-  const text = await res.text(); 
-  setRecommendations(text);
+      const text = await res.text();
+      setRecommendations(text);
 
       await new Promise(resolve => setTimeout(resolve, 1000));
 
-      setSubmitStatus({ 
-        type: 'success', 
-        message: '🎬 Your movie recommendations are being prepared!' 
+      setSubmitStatus({
+        type: 'success',
+        message: '🎬 Your movie recommendations are being prepared!'
       });
 
       setTimeout(() => {
@@ -129,6 +178,7 @@ const MovieMoodForm: React.FC = () => {
           subgenre: '',
           year: '',
           type: '',
+          country: '',
           ottPlatforms: []
         });
         setSubmitStatus(null);
@@ -136,23 +186,19 @@ const MovieMoodForm: React.FC = () => {
 
     } catch (error) {
       console.error('Submission error:', error);
-      setSubmitStatus({ 
-        type: 'error', 
-        message: 'Something went wrong. Please try again!' 
+      setSubmitStatus({
+        type: 'error',
+        message: 'Something went wrong. Please try again!'
       });
     } finally {
       setIsSubmitting(false);
     }
   };
-const recList = recommendations
-  ? recommendations.split("\n").filter(line => line.trim() !== "")
-  : [];
+  const recList = recommendations
+    ? recommendations.split("\n").filter(line => line.trim() !== "")
+    : [];
 
   return (
-   
-  
-
-
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 py-12 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
@@ -169,7 +215,7 @@ const recList = recommendations
 
         <div className="bg-white/10 backdrop-blur-lg rounded-2xl shadow-2xl p-8 border border-white/20">
           <div className="space-y-6">
-            
+
             <div>
               <label className="block text-white font-semibold mb-2 flex items-center">
                 <Film className="w-5 h-5 mr-2" />
@@ -196,7 +242,7 @@ const recList = recommendations
                 </label>
                 <select
                   value={formData.subgenre}
-                  onChange={(e) => setFormData({...formData, subgenre: e.target.value})}
+                  onChange={(e) => setFormData({ ...formData, subgenre: e.target.value })}
                   className="w-full px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                 >
                   <option value="" className="text-gray-800">Any subgenre</option>
@@ -216,7 +262,7 @@ const recList = recommendations
               </label>
               <select
                 value={formData.year}
-                onChange={(e) => setFormData({...formData, year: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, year: e.target.value })}
                 className="w-full px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
               >
                 <option value="" className="text-gray-800">Any year</option>
@@ -235,7 +281,7 @@ const recList = recommendations
               </label>
               <select
                 value={formData.type}
-                onChange={(e) => setFormData({...formData, type: e.target.value})}
+                onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                 className="w-full px-4 py-3 rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
               >
                 <option value="" className="text-gray-800">Any type</option>
@@ -257,18 +303,17 @@ const recList = recommendations
                     key={platform}
                     type="button"
                     onClick={() => handleOTTToggle(platform)}
-                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                      formData.ottPlatforms.includes(platform)
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${formData.ottPlatforms.includes(platform)
                         ? 'bg-purple-500 text-white shadow-lg scale-105'
                         : 'bg-white/20 text-white hover:bg-white/30'
-                    }`}
+                      }`}
                   >
                     {platform}
                   </button>
                 ))}
               </div>
               <p className="text-purple-200 text-sm mt-2">
-                {formData.ottPlatforms.length > 0 
+                {formData.ottPlatforms.length > 0
                   ? `${formData.ottPlatforms.length} platform${formData.ottPlatforms.length > 1 ? 's' : ''} selected`
                   : 'Select your available platforms (optional)'}
               </p>
@@ -278,11 +323,10 @@ const recList = recommendations
               type="button"
               onClick={handleSubmit}
               disabled={isSubmitting || !formData.genre}
-              className={`w-full py-4 rounded-lg font-bold text-lg transition-all duration-300 ${
-                isSubmitting || !formData.genre
+              className={`w-full py-4 rounded-lg font-bold text-lg transition-all duration-300 ${isSubmitting || !formData.genre
                   ? 'bg-gray-500 cursor-not-allowed'
                   : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transform hover:scale-105 shadow-lg'
-              } text-white`}
+                } text-white`}
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center">
@@ -298,11 +342,10 @@ const recList = recommendations
             </button>
 
             {submitStatus && (
-              <div className={`p-4 rounded-lg text-center font-semibold ${
-                submitStatus.type === 'success' 
-                  ? 'bg-green-500/20 text-green-100 border border-green-500/50' 
+              <div className={`p-4 rounded-lg text-center font-semibold ${submitStatus.type === 'success'
+                  ? 'bg-green-500/20 text-green-100 border border-green-500/50'
                   : 'bg-red-500/20 text-red-100 border border-red-500/50'
-              }`}>
+                }`}>
                 {submitStatus.message}
               </div>
             )}
@@ -324,20 +367,20 @@ created_at TIMESTAMPTZ DEFAULT NOW()`}
           </pre>
         </div> */}
         {recList.length > 0 && (
-  <div className="bg-white border border-gray-200 rounded-2xl p-5 mt-6 shadow-lg">
-    <h3 className="text-xl font-bold mb-4">🔥 Top Picks For You</h3>
-    <ul className="space-y-3 text-gray-800">
-      {recList.map((rec, i) => (
-        <li
-          key={i}
-          className="bg-gray-50 p-3 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition"
-        >
-          {rec}
-        </li>
-      ))}
-    </ul>
-  </div>
-)}
+          <div className="mt-8 bg-yellow-500/10 backdrop-blur-lg rounded-lg p-6 border border-yellow-500/30">
+            <h3 className="text-xl font-bold mb-4">🔥 Top Picks For You</h3>
+            <ul className="space-y-3 text-gray-800">
+              {recList.map((rec, i) => (
+                <li
+                  key={i}
+                  className="bg-gray-50 p-3 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition"
+                >
+                  {rec}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
       </div>
     </div>
