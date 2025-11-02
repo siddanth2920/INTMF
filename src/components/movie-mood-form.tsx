@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Film, Tv, Calendar, Sparkles } from 'lucide-react';
 import { supabase } from "../lib/superBaseClient";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
+import "swiper/css/navigation";
+import { Navigation } from "swiper/modules";
 
 interface FormData {
   genre: string;
@@ -31,7 +35,25 @@ const MovieMoodForm: React.FC = () => {
 
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
+    const gradients = [
+    'from-purple-500/20 to-pink-500/20 border-purple-400/30',
+    'from-blue-500/20 to-cyan-500/20 border-blue-400/30',
+    'from-green-500/20 to-emerald-500/20 border-green-400/30',
+    'from-orange-500/20 to-red-500/20 border-orange-400/30',
+    'from-indigo-500/20 to-purple-500/20 border-indigo-400/30'
+  ];
+
+  // Badge colors for ranking
+  const badgeColors = [
+    'bg-yellow-500 text-yellow-950',
+    'bg-gray-300 text-gray-800',
+    'bg-amber-600 text-amber-50',
+    'bg-blue-500 text-blue-50',
+    'bg-purple-500 text-purple-50'
+  ];
+  const rankLabels = ['🏆 Best Pick', '🥈 Runner Up', '🥉 Third Best', '💎 Great Choice', '⭐ Must Watch'];
   const genreData: GenreData = {
     crime: ['Detective', 'Heist', 'Gangster', 'Legal Drama', 'True Crime', 'Neo-Noir'],
     love: ['Romantic Comedy', 'Drama Romance', 'Teen Romance', 'Historical Romance', 'Musical Romance'],
@@ -84,15 +106,15 @@ const MovieMoodForm: React.FC = () => {
 const detectLocation = async () => {
     try {
       // 1) ipinfo.io (free fallback, no key needed for basic info)
-      let res = await fetch("https://ipinfo.io/json?token=8e89f2c9c2662e");
-      if (res.ok) {
-        const data = await res.json();
-        setFormData(prev => ({ ...prev, country: data.country || "" }));
-        return;
-      }
+      // let res = await fetch("https://ipinfo.io/json?token=8e89f2c9c2662e");
+      // if (res.ok) {
+      //   const data = await res.json();
+      //   setFormData(prev => ({ ...prev, country: data.country || "" }));
+      //   return;
+      // }
 
       // 2) ipapi.dev (unlimited basic)
-      res = await fetch("https://api.ipapi.is/");
+      let res = await fetch("https://api.ipapi.is/");
       if (res.ok) {
         const data = await res.json();
         setFormData(prev => ({ ...prev, country: data.location?.country || "" }));
@@ -164,9 +186,8 @@ const detectLocation = async () => {
 
       const text = await res.text();
       setRecommendations(text);
-
+      setShowModal(true)
       await new Promise(resolve => setTimeout(resolve, 1000));
-
       setSubmitStatus({
         type: 'success',
         message: '🎬 Your movie recommendations are being prepared!'
@@ -197,6 +218,11 @@ const detectLocation = async () => {
   const recList = recommendations
     ? recommendations.split("\n").filter(line => line.trim() !== "")
     : [];
+  // useEffect(() => {
+  //   if (recList.length > 0) {
+  //     setShowModal(true);
+  //   }
+  // }, [recList]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 py-12 px-4">
@@ -255,7 +281,7 @@ const detectLocation = async () => {
               </div>
             )}
 
-            <div>
+            {/* <div>
               <label className="block text-white font-semibold mb-2 flex items-center">
                 <Calendar className="w-5 h-5 mr-2" />
                 From year(s)
@@ -272,7 +298,7 @@ const detectLocation = async () => {
                   </option>
                 ))}
               </select>
-            </div>
+            </div> */}
 
             <div>
               <label className="block text-white font-semibold mb-2 flex items-center">
@@ -337,7 +363,7 @@ const detectLocation = async () => {
                   Finding your perfect match...
                 </span>
               ) : (
-                '🎬 Get My Recommendations'
+                '🎬 Surprise Me!!'
               )}
             </button>
 
@@ -350,6 +376,13 @@ const detectLocation = async () => {
               </div>
             )}
           </div>
+             <button
+              type="button"
+              onClick={setShowModal.bind(null, true)}
+            >
+                '🎬 Show recommendations'
+            
+            </button>
         </div>
 
         {/* <div className="mt-8 bg-yellow-500/10 backdrop-blur-lg rounded-lg p-6 border border-yellow-500/30">
@@ -366,19 +399,73 @@ ott_platforms TEXT[]
 created_at TIMESTAMPTZ DEFAULT NOW()`}
           </pre>
         </div> */}
-        {recList.length > 0 && (
+        {/* {recList.length > 0 && (
           <div className="mt-8 bg-yellow-500/10 backdrop-blur-lg rounded-lg p-6 border border-yellow-500/30">
-            <h3 className="text-xl font-bold mb-4">🔥 Top Picks For You</h3>
+            <h3 className="text-xl font-bold mb-4" style={{ color: 'cornsilk' }}>Top Picks For You</h3>
             <ul className="space-y-3 text-gray-800">
               {recList.map((rec, i) => (
                 <li
                   key={i}
-                  className="bg-gray-50 p-3 rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition"
+                  className={`bg-gradient-to-r ${gradients[i]} backdrop-blur-sm p-5 rounded-2xl border-2 shadow-lg hover:shadow-2xl hover:scale-[1.02] transition-all duration-300 cursor-pointer group`}
                 >
                   {rec}
                 </li>
               ))}
             </ul>
+          </div>
+        )} */}
+        {showModal && (
+          <div className="fixed inset-0 flex items-center justify-center z-50">
+
+            {/* Backdrop */}
+            <div
+              className="absolute inset-0 bg-black/80 backdrop-blur-md"
+              onClick={() => setShowModal(false)}
+            />
+
+            {/* Modal */}
+            <div
+              className="relative w-full max-w-2xl p-8 bg-gradient-to-br from-slate-900/95 via-slate-800/95 to-slate-900/90 
+             rounded-3xl shadow-[0_0_40px_rgba(255,215,0,0.2)] border border-yellow-500/40 
+             animate-[scaleIn_0.25s_ease-out] min-h-[380px]"
+            >
+
+              {/* Close button */}
+              <button
+                className="absolute top-4 right-4 text-yellow-400 hover:text-yellow-200 text-2xl font-bold transition"
+                onClick={() => setShowModal(false)}
+              >
+                ×
+              </button>
+
+              {/* Title */}
+              <h3 className="text-2xl font-bold mb-5 text-center text-yellow-300 tracking-wide flex justify-center items-center gap-2">
+                <span className="text-3xl">🎬</span> Top Picks For You
+              </h3>
+
+              {/* Swiper */}
+              <Swiper
+                navigation={true}
+                modules={[Navigation]}
+                spaceBetween={20}
+                slidesPerView={1}
+                className="rounded-2xl relative"
+              >
+                {recList.map((rec, i) => (
+                  <SwiperSlide key={i}>
+                    <div
+                      className={`rounded-2xl text-white text-lg font-medium text-center
+              px-11 py-11 min-h-[240px] flex items-center justify-center 
+              shadow-lg border border-white/10
+              bg-gradient-to-br from-purple-500/30 via-indigo-500/30 to-blue-500/30
+              backdrop-blur-sm`}
+                    >
+                      {rec}
+                    </div>
+                  </SwiperSlide>
+                ))}
+              </Swiper>
+            </div>
           </div>
         )}
 
