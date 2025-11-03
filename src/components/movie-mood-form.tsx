@@ -37,7 +37,7 @@ const MovieMoodForm: React.FC = () => {
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus | null>(null);
   const [showModal, setShowModal] = useState(false);
 
-    const gradients = [
+  const gradients = [
     'from-purple-500/20 to-pink-500/20 border-purple-400/30',
     'from-blue-500/20 to-cyan-500/20 border-blue-400/30',
     'from-green-500/20 to-emerald-500/20 border-green-400/30',
@@ -68,8 +68,8 @@ const MovieMoodForm: React.FC = () => {
   };
 
   const ottPlatforms: string[] = [
-    'Netflix', 'Amazon Prime', 'Disney+', 'Hotstar', 'HBO Max', 
-    'Apple TV+', 'Hulu', 'Paramount+', 'Zee5', 'SonyLIV', 
+    'Netflix', 'Amazon Prime', 'Disney+', 'Hotstar', 'HBO Max',
+    'Apple TV+', 'Hulu', 'Paramount+', 'Zee5', 'SonyLIV',
     'Peacock', 'Discovery+'
   ];
 
@@ -93,17 +93,17 @@ const MovieMoodForm: React.FC = () => {
         : [...prev.ottPlatforms, platform]
     }));
   };
-    //   const detectLocation = async () => {
-    //   try {
-    //     const res = await fetch("https://ipapi.co/json/");
-    //     const data = await res.json();
+  //   const detectLocation = async () => {
+  //   try {
+  //     const res = await fetch("https://ipapi.co/json/");
+  //     const data = await res.json();
 
-    //     setFormData(prev => ({ ...prev, country: data.country_name }));
-    //   } catch {
-    //     setFormData(prev => ({ ...prev, country: "Unknown" }));
-    //   }
-    // };
-const detectLocation = async () => {
+  //     setFormData(prev => ({ ...prev, country: data.country_name }));
+  //   } catch {
+  //     setFormData(prev => ({ ...prev, country: "Unknown" }));
+  //   }
+  // };
+  const detectLocation = async () => {
     try {
       // 1) ipinfo.io (free fallback, no key needed for basic info)
       // let res = await fetch("https://ipinfo.io/json?token=8e89f2c9c2662e");
@@ -131,7 +131,7 @@ const detectLocation = async () => {
 
       // 4) Default fallback
       setFormData(prev => ({ ...prev, country: "Unknown" }));
-      
+
     } catch {
       setFormData(prev => ({ ...prev, country: "Unknown" }));
     }
@@ -225,7 +225,7 @@ const detectLocation = async () => {
   // }, [recList]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-blue-900 to-indigo-900 py-12 px-4">
+    <div className="min-h-screen bg-gradient-to-br from-orange-900 via-white-900 to-indigo-900 py-12 px-4">
       <div className="max-w-2xl mx-auto">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-4">
@@ -245,7 +245,7 @@ const detectLocation = async () => {
             <div>
               <label className="block text-white font-semibold mb-2 flex items-center">
                 <Film className="w-5 h-5 mr-2" />
-                I'm in the mood for... <span className="text-red-400 ml-1">*</span>
+                In the mood for... <span className="text-red-400 ml-1">*</span>
               </label>
               <select
                 value={formData.genre}
@@ -330,8 +330,8 @@ const detectLocation = async () => {
                     type="button"
                     onClick={() => handleOTTToggle(platform)}
                     className={`px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${formData.ottPlatforms.includes(platform)
-                        ? 'bg-purple-500 text-white shadow-lg scale-105'
-                        : 'bg-white/20 text-white hover:bg-white/30'
+                      ? 'bg-purple-500 text-white shadow-lg scale-105'
+                      : 'bg-white/20 text-white hover:bg-white/30'
                       }`}
                   >
                     {platform}
@@ -350,8 +350,8 @@ const detectLocation = async () => {
               onClick={handleSubmit}
               disabled={isSubmitting || !formData.genre}
               className={`w-full py-4 rounded-lg font-bold text-lg transition-all duration-300 ${isSubmitting || !formData.genre
-                  ? 'bg-gray-500 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transform hover:scale-105 shadow-lg'
+                ? 'bg-gray-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 transform hover:scale-105 shadow-lg'
                 } text-white`}
             >
               {isSubmitting ? (
@@ -369,20 +369,29 @@ const detectLocation = async () => {
 
             {submitStatus && (
               <div className={`p-4 rounded-lg text-center font-semibold ${submitStatus.type === 'success'
-                  ? 'bg-green-500/20 text-green-100 border border-green-500/50'
-                  : 'bg-red-500/20 text-red-100 border border-red-500/50'
+                ? 'bg-green-500/20 text-green-100 border border-green-500/50'
+                : 'bg-red-500/20 text-red-100 border border-red-500/50'
                 }`}>
                 {submitStatus.message}
               </div>
             )}
+            {recList.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                className="
+     mt-6 px-8 py-3 rounded-full font-bold text-lg tracking-wide
+  bg-black text-yellow-400 border border-yellow-400
+  shadow-[inset_0_0_8px_rgba(255,255,255,0.2),_0_0_18px_rgba(255,223,70,0.5)]
+  hover:bg-yellow-400 hover:text-black hover:shadow-[0_0_30px_rgba(255,223,70,0.9)]
+  active:scale-[0.94] transition-all duration-300
+  flex items-center justify-center gap-2
+  mx-auto block">
+                <span className="text-xl">▶️</span>
+                Re-Open Picks
+              </button>
+            )}
           </div>
-             <button
-              type="button"
-              onClick={setShowModal.bind(null, true)}
-            >
-                '🎬 Show recommendations'
-            
-            </button>
         </div>
 
         {/* <div className="mt-8 bg-yellow-500/10 backdrop-blur-lg rounded-lg p-6 border border-yellow-500/30">
@@ -465,6 +474,32 @@ created_at TIMESTAMPTZ DEFAULT NOW()`}
                   </SwiperSlide>
                 ))}
               </Swiper>
+              {/* Vintage TV Control Bar */}
+              <div className="mt-6 flex items-center justify-center gap-6">
+
+                {/* <button
+    onClick={() => window.location.reload()}
+    className="w-12 h-12 flex items-center justify-center rounded-full 
+               bg-slate-300 text-black text-xl shadow-[0_0_10px_rgba(200,200,200,0.6)]
+               hover:shadow-[0_0_18px_rgba(255,255,255,0.9)]
+               hover:scale-110 active:scale-95 transition-all"
+    title="Refresh"
+  >
+    🔄
+  </button> */}
+
+                <button
+                  onClick={() => setShowModal(false)}
+                  className="w-12 h-12 flex items-center justify-center rounded-full 
+               bg-red-400 text-white text-xl shadow-[0_0_10px_rgba(255,100,100,0.6)]
+               hover:shadow-[0_0_18px_rgba(255,100,100,0.9)]
+               hover:scale-110 active:scale-95 transition-all"
+                  title="Power Off"
+                >
+                  ⏻
+                </button>
+              </div>
+
             </div>
           </div>
         )}
